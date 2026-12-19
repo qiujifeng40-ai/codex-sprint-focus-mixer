@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c31">
+<meta name="description" content="在四扇窗前，听雨、读书、专注或跟着光环呼吸。所有声音都在本机合成。">
+<title>静室 · 氛围窗景与专注台</title>
+<link rel="icon" href="assets/moon.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="icons.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="scenes.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body data-mode="scene" data-scene="study">
+<div id="world" aria-hidden="true">
+  <picture class="visible">
+    <img id="study" alt="" fetchpriority="high">
+  </picture>
+  <canvas id="weather"></canvas>
+  <div class="shade"></div>
+</div>
+<header>
+  <div class="brand"><img src="assets/moon.svg" alt="">静室</div>
+  <div class="utilities">
+    <button id="today" aria-label="查看今日专注" class="glass"><i data-icon="chart"></i><span>今日专注</span><span id="summary">0 分钟</span></button>
+    <button class="circle glass" id="volumeBtn" data-icon="speaker" aria-label="音量设置" title="音量设置" aria-expanded="false" aria-controls="volumeBox"></button>
+    <button class="circle glass" id="expand" data-icon="expand" aria-label="全屏赏景" title="全屏赏景"></button>
+  </div>
+  <div id="volumeBox" class="glass" hidden>
+    <button id="mute" data-icon="speaker" aria-label="静音"></button>
+    <input type="range" id="volume" min="0" max="100" aria-label="主音量">
+    <output id="volValue" for="volume"></output>
+    <button class="circle" id="volPlay" aria-label="播放环境音" data-play></button>
+  </div>
+</header>
+<main>
+  <section id="home" aria-label="当前窗景">
+    <div class="emblem" aria-hidden="true"><span></span><i id="sceneIcon" data-icon="rain"></i><span></span></div>
+    <div class="switcher">
+      <button class="circle arrow" id="prev" data-icon="left" aria-label="上一个窗景"></button>
+      <h1 id="title" aria-live="polite">雨夜书房</h1>
+      <button class="circle arrow" id="next" data-icon="right" aria-label="下一个窗景"></button>
+    </div>
+    <div id="dots" aria-label="切换窗景"></div>
+    <div class="player">
+      <div class="waveform" aria-hidden="true"></div>
+      <button class="circle" id="play" aria-label="播放环境音" data-play></button>
+      <div class="waveform" aria-hidden="true"></div>
+    </div>
+  </section>
+  <section id="focus" hidden aria-label="番茄专注钟" class="practice">
+    <label class="tag"><i data-icon="tag"></i><input id="label" aria-label="专注标签" maxlength="12" placeholder="添加专注标签" autocomplete="off"><i data-icon="pen"></i></label>
+    <div class="clock">
+      <svg viewBox="0 0 244 244" aria-hidden="true">
+        <circle class="track" cx="122" cy="122" r="116"/>
+        <circle id="progress" cx="122" cy="122" r="116" pathLength="1"/>
+        <circle id="head" cx="122" cy="6" r="4"/>
+      </svg>
+      <span id="time" role="timer">25:00</span><span id="timerStatus">准备专注</span>
+    </div>
+    <div id="lengths" aria-label="专注时长"><button data-length="15">15 分钟</button><button data-length="25" aria-pressed="true">25 分钟</button><button data-length="45">45 分钟</button></div>
+    <div class="actions">
+      <button class="primary" id="startFocus">开始专注</button>
+      <button class="circle glass" id="reset" data-icon="reset" aria-label="重置专注钟" title="重置"></button>
+    </div>
+    <button id="report"><i data-icon="chart"></i>今日专注 <b id="minutes">0 分钟</b><span></span>完成 <b id="count">0 次</b></button>
+  </section>
+  <section id="breathing" class="practice" hidden aria-label="4-7-8 呼吸引导">
+    <h2>4-7-8 呼吸</h2>
+    <div class="aura">
+      <div id="halo" aria-hidden="true"><div></div></div>
+      <div class="guide"><i data-icon="lotus"></i><strong id="phase" aria-live="polite">吸气</strong><span id="seconds">4</span></div>
+    </div>
+    <div id="steps"><span>吸气 4 秒</span><span>屏住 7 秒</span><span>呼气 8 秒</span></div>
+    <div class="actions">
+      <button id="hold" class="primary">暂停引导</button>
+      <button id="restart" class="circle glass" data-icon="reset" aria-label="重新开始呼吸"></button>
+    </div>
+  </section>
+</main>
+<nav aria-label="功能">
+  <button data-tab="scene" aria-pressed="true"><i data-icon="view"></i><span>窗景</span></button>
+  <button data-tab="mixer"><i data-icon="sliders"></i><span>混音</span></button>
+  <button data-tab="focus"><i data-icon="timer"></i><span>专注</span></button>
+  <button data-tab="breathing"><i data-icon="lotus"></i><span>呼吸</span></button>
+</nav>
+<button hidden id="restore" aria-label="显示控制界面"></button>
+<dialog id="views" class="panel" aria-labelledby="viewTitle">
+  <div class="bar"><h2 id="viewTitle">选择窗景</h2><button data-close data-icon="close" aria-label="关闭"></button></div>
+  <div id="gallery"></div>
+</dialog>
+<dialog id="mixer" class="panel" aria-labelledby="mixTitle">
+  <div class="bar">
+    <h2 id="mixTitle">氛围混音</h2>
+    <button id="save"><i data-icon="bookmark"></i>保存混音</button>
+    <button data-close data-icon="close" aria-label="关闭"></button>
+  </div>
+  <div id="mixScroll">
+    <div id="presets"></div>
+    <div id="saved"></div>
+    <div id="channels"></div>
+  </div>
+  <div class="master">
+    <button class="circle" id="mixPlay" data-play aria-label="播放环境音"></button>
+    <span id="playing">播放混音</span>
+    <button data-icon="speaker" id="mixMute" aria-label="静音"></button>
+    <input type="range" id="mixVolume" min="0" max="100" aria-label="混音主音量">
+  </div>
+</dialog>
+<dialog id="saveBox" class="prompt" aria-labelledby="saveTitle">
+  <form id="saveForm">
+    <h2 id="saveTitle">保存混音</h2>
+    <input id="mixName" maxlength="12" aria-label="混音名称" placeholder="给这组声音起个名字" required autocomplete="off">
+    <div><button type="button" data-close>取消</button><button class="primary" id="confirmSave" type="submit">保存</button></div>
+  </form>
+</dialog>
+<dialog id="confirm" class="prompt" aria-labelledby="question">
+  <h2 id="question"></h2><p id="detail"></p>
+  <div><button data-close>取消</button><button id="proceed" class="primary">确定</button></div>
+</dialog>
+<dialog id="stats" class="panel" aria-labelledby="statsTitle">
+  <div class="bar"><h2 id="statsTitle">今日专注</h2><button data-close data-icon="close" aria-label="关闭"></button></div>
+  <div id="totals"></div><div id="sessions"></div><button class="primary" id="toFocus">前往专注钟</button>
+</dialog>
+<div role="status" id="notice" popover="manual"></div>
+</body>
+</html>
